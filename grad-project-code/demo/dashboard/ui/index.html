@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grad Project Simulator Control Room</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <main class="shell">
+    <section class="masthead panel">
+      <div class="masthead-copy">
+        <p class="kicker">Simulator Control Room</p>
+        <h1>Network overlay operations and full metadata inspection.</h1>
+        <p class="lede">Run scenarios, inspect every node snapshot, watch topology shifts, and keep the raw state visible without the old dashboard churn.</p>
+      </div>
+
+      <div class="control-deck">
+        <label class="field">
+          <span>Node name</span>
+          <input id="start-node-name" type="text" placeholder="node-01">
+        </label>
+        <label class="field field-small">
+          <span>Overlay size</span>
+          <input id="overlay-count" type="number" min="1" value="3">
+        </label>
+        <label class="toggle-card">
+          <span class="toggle-label">Bypass timers</span>
+          <span class="toggle-input-row">
+            <input id="bypass-timers-toggle" type="checkbox">
+            <span>Skip standby and timing waits during overlay formation.</span>
+          </span>
+        </label>
+        <label class="toggle-card">
+          <span class="toggle-label">Offline DHT</span>
+          <span class="toggle-input-row">
+            <input id="offline-dht-toggle" type="checkbox">
+            <span>Expose and control the runtime offline DHT option.</span>
+          </span>
+        </label>
+        <label class="toggle-card">
+          <span class="toggle-label">Encrypt demo UDP</span>
+          <span class="toggle-input-row">
+            <input id="encrypt-demo-traffic-toggle" type="checkbox">
+            <span>Seal simulator wire payloads before they hit loopback traffic captures.</span>
+          </span>
+        </label>
+
+        <div class="button-cluster">
+          <button id="start-node">Add named node</button>
+          <button id="start-next-node" class="ghost">Add next node</button>
+          <button id="build-overlay">Build overlay</button>
+          <button id="refresh" class="ghost">Refresh</button>
+          <button id="reset-all" class="ghost danger">Reset runtime</button>
+          <button id="shutdown-all" class="ghost danger">Shutdown all</button>
+        </div>
+      </div>
+
+      <div class="scenario-rack">
+        <button data-scenario="join_growth">Join growth</button>
+        <button data-scenario="message_flow">Message flow</button>
+        <button data-scenario="cover_random_walk">Traffic + random walk</button>
+        <button data-scenario="replication_demo">Replication demo</button>
+        <button data-scenario="ads_recovery">ADS recovery</button>
+        <button data-scenario="offline_recovery">Offline recovery</button>
+        <button data-scenario="overflow_join">Overflow join</button>
+        <button data-scenario="hierarchy_scope">Hierarchy scope</button>
+        <button data-scenario="hidden_circuit_lab">Hidden / circuit lab</button>
+      </div>
+    </section>
+
+    <section class="status-grid">
+      <article class="metric panel">
+        <span class="metric-label">Dashboard state</span>
+        <strong id="dashboard-state">Loading...</strong>
+      </article>
+      <article class="metric panel">
+        <span class="metric-label">Runtime root</span>
+        <code id="runtime-root">-</code>
+      </article>
+      <article class="metric panel">
+        <span class="metric-label">Demo binary</span>
+        <code id="demo-binary">-</code>
+      </article>
+      <article class="metric panel">
+        <span class="metric-label">Simulator mode</span>
+        <code id="sim-state">-</code>
+      </article>
+      <article class="metric panel accent">
+        <span class="metric-label">Live nodes</span>
+        <strong id="live-count">0</strong>
+      </article>
+      <article class="metric panel accent-alt">
+        <span class="metric-label">Offline nodes</span>
+        <strong id="offline-count">0</strong>
+      </article>
+      <article class="metric panel">
+        <span class="metric-label">Selected node</span>
+        <strong id="selected-node-label">None</strong>
+      </article>
+      <article class="metric panel">
+        <span class="metric-label">Auto refresh</span>
+        <strong id="refresh-state">Every 3s</strong>
+      </article>
+    </section>
+
+    <section class="workspace-grid">
+      <aside class="panel directory-panel">
+        <div class="panel-head">
+          <div>
+            <p class="kicker">Directory</p>
+            <h2>Nodes</h2>
+          </div>
+          <div class="segmented" role="tablist" aria-label="Node filters">
+            <button id="filter-all" class="segmented-button active" data-node-filter="all" aria-selected="true">All</button>
+            <button id="filter-live" class="segmented-button" data-node-filter="live" aria-selected="false">Live</button>
+            <button id="filter-offline" class="segmented-button" data-node-filter="offline" aria-selected="false">Offline</button>
+          </div>
+        </div>
+        <label class="field search-field">
+          <span>Search nodes</span>
+          <input id="node-search" type="search" placeholder="Filter by name, state, group, id">
+        </label>
+        <div id="node-list" class="node-list"></div>
+      </aside>
+
+      <section class="panel inspector-panel">
+        <div class="panel-head inspector-head">
+          <div>
+            <p class="kicker">Inspector</p>
+            <h2 id="inspector-title">Select a node</h2>
+          </div>
+          <div class="button-cluster compact">
+            <button id="inspect-stop" class="ghost" disabled>Stop</button>
+            <button id="inspect-restart" class="ghost" disabled>Restart</button>
+            <button id="inspect-open-log" class="ghost" disabled>Open full log</button>
+          </div>
+        </div>
+
+        <div id="node-summary" class="metadata-grid empty-state">Choose a node from the directory to inspect all metadata.</div>
+
+        <div id="node-actions" class="button-cluster compact hidden-actions">
+          <button id="inspect-snapshot" class="ghost" disabled>Snapshot</button>
+          <button id="inspect-hidden" class="ghost" disabled>Hidden mode</button>
+          <button id="inspect-ads-read" class="ghost" disabled>ADS read</button>
+          <button id="inspect-ads-recover" class="ghost" disabled>ADS recover</button>
+          <button id="inspect-send" class="ghost" disabled>Send message</button>
+          <button id="inspect-write-ads" class="ghost" disabled>Write ADS</button>
+          <button id="inspect-descriptor" class="ghost" disabled>Hidden descriptor</button>
+          <button id="inspect-circuit" class="ghost" disabled>Circuit self-test</button>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Node inspector tabs">
+          <button class="tab-button active" data-inspector-tab="overview" aria-selected="true">Overview</button>
+          <button class="tab-button" data-inspector-tab="members" aria-selected="false">Members</button>
+          <button class="tab-button" data-inspector-tab="messages" aria-selected="false">Messages</button>
+          <button class="tab-button" data-inspector-tab="events" aria-selected="false">Events</button>
+          <button class="tab-button" data-inspector-tab="log" aria-selected="false">Log</button>
+          <button class="tab-button" data-inspector-tab="raw" aria-selected="false">Raw JSON</button>
+        </div>
+
+        <div class="tab-stack">
+          <section id="inspector-overview" class="tab-panel is-active">
+            <div id="overview-grid" class="metadata-grid"></div>
+          </section>
+          <section id="inspector-members" class="tab-panel">
+            <div id="members-list" class="stack-list"></div>
+          </section>
+          <section id="inspector-messages" class="tab-panel">
+            <div id="messages-list" class="stack-list"></div>
+          </section>
+          <section id="inspector-events" class="tab-panel">
+            <div id="events-list" class="stack-list"></div>
+          </section>
+          <section id="inspector-log" class="tab-panel">
+            <pre id="node-log" class="console-block">No node selected.</pre>
+          </section>
+          <section id="inspector-raw" class="tab-panel">
+            <pre id="raw-node-json" class="console-block">No node selected.</pre>
+          </section>
+        </div>
+      </section>
+    </section>
+
+    <section class="lower-grid">
+      <article class="panel topology-panel">
+        <div class="panel-head">
+          <div>
+            <p class="kicker">Overlay</p>
+            <h2>Topology</h2>
+          </div>
+        </div>
+        <div id="topology" class="topology-grid"></div>
+      </article>
+
+      <article class="panel console-panel">
+        <div class="panel-head">
+          <div>
+            <p class="kicker">Telemetry</p>
+            <h2>State Consoles</h2>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Console tabs">
+            <button class="tab-button active" data-console-tab="scenario" aria-selected="true">Scenario</button>
+            <button class="tab-button" data-console-tab="traffic" aria-selected="false">Traffic</button>
+            <button class="tab-button" data-console-tab="lab" aria-selected="false">Traffic Lab</button>
+            <button class="tab-button" data-console-tab="activity" aria-selected="false">Activity</button>
+            <button class="tab-button" data-console-tab="state" aria-selected="false">State JSON</button>
+          </div>
+        </div>
+
+        <div class="tab-stack">
+          <section id="console-scenario" class="tab-panel is-active">
+            <div id="scenario-summary" class="stack-list"></div>
+          </section>
+          <section id="console-traffic" class="tab-panel">
+            <div id="traffic-feed" class="stack-list"></div>
+          </section>
+          <section id="console-lab" class="tab-panel">
+            <div class="traffic-lab-grid">
+              <label class="field">
+                <span>Source node</span>
+                <select id="traffic-lab-source"></select>
+              </label>
+              <label class="field">
+                <span>Target node</span>
+                <select id="traffic-lab-target"></select>
+              </label>
+              <label class="field">
+                <span>Synthetic query</span>
+                <input id="traffic-lab-query" type="text" placeholder="faculty overlay research">
+              </label>
+              <label class="field field-small">
+                <span>Burst count</span>
+                <input id="traffic-lab-count" type="number" min="1" max="24" value="3">
+              </label>
+              <label class="toggle-card">
+                <span class="toggle-label">Synthetic responses</span>
+                <span class="toggle-input-row">
+                  <input id="traffic-lab-responses" type="checkbox" checked>
+                  <span>Emit paired response payloads after each request so the traffic feed shows a bidirectional exchange.</span>
+                </span>
+              </label>
+            </div>
+            <div class="button-cluster compact">
+              <button id="traffic-lab-run">Generate traffic burst</button>
+            </div>
+            <p class="traffic-lab-note">This lab generates controlled web-like overlay messages for simulator inspection. It does not embed third-party sites or provide attribution tooling.</p>
+          </section>
+          <section id="console-activity" class="tab-panel">
+            <pre id="activity-log" class="console-block">Waiting for dashboard activity...</pre>
+          </section>
+          <section id="console-state" class="tab-panel">
+            <pre id="raw-state-json" class="console-block">Loading state...</pre>
+          </section>
+        </div>
+      </article>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

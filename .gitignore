@@ -1,0 +1,61 @@
+# ─── Build output ──────────────────────────────────────────────
+build/
+out/
+.out/
+grad-project-code/build/
+grad-project-code/out/
+grad-project-code/.out/
+[Dd]ebug/
+[Rr]elease/
+*.obj
+*.o
+*.exe
+*.dll
+*.lib
+*.pdb
+*.ilk
+*.exp
+
+# ─── Dependencies / package managers ───────────────────────────
+third_party/
+grad-project-code/third_party/
+vcpkg_installed/
+grad-project-code/vcpkg_installed/
+
+# ─── CMake / CTest scratch ─────────────────────────────────────
+CMakeCache.txt
+CMakeFiles/
+Testing/
+CTestTestfile.cmake
+cmake_install.cmake
+
+# ─── IDE / editor ──────────────────────────────────────────────
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# ─── Python ────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ─── Logs & runtime ────────────────────────────────────────────
+*.log
+log.txt
+grad-project-code/log.txt
+grad-project-code/demo/runtime/
+
+# ─── OS / office temp files ────────────────────────────────────
+.DS_Store
+Thumbs.db
+~$*
+*.tmp
+
+# ─── Generated experiment datasets (regenerate via the script) ─
+# Keep the generator tooling + top-level README, drop the heavy captures.
+generated_datasets/tor_like_baseline/browsing_heavy/
+generated_datasets/tor_like_baseline/hidden_service_heavy/
+generated_datasets/tor_like_baseline/mixed/

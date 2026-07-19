@@ -1,0 +1,29 @@
+# Normalize line endings for text; let Git decide per-file.
+* text=auto
+
+# Explicit text types
+*.cpp    text
+*.h      text
+*.hpp    text
+*.py     text
+*.md     text
+*.json   text
+*.cmake  text
+*.txt    text
+CMakeLists.txt text
+
+# Windows-oriented scripts keep CRLF
+*.ps1    text eol=crlf
+*.bat    text eol=crlf
+
+# Binary assets — never touch
+*.docx   binary
+*.pdf    binary
+*.mdj    binary
+*.pcap   binary
+*.png    binary
+*.jpg    binary
+
+# Collapse vendored / generated paths in language stats & diffs
+grad-project-code/docs/**        linguist-documentation
+generated_datasets/**            linguist-generated

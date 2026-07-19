@@ -1,0 +1,103 @@
+#pragma once
+
+#include <crypto.h>
+
+#include <string>
+
+namespace protocol::hidden_service_fixture {
+
+inline const std::string& signature_public_pem() {
+    static const std::string value = R"PEM(-----BEGIN PUBLIC KEY-----
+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
+ZJDmPv3V
+-----END PUBLIC KEY-----
+)PEM";
+    return value;
+}
+
+inline const std::string& kem_public_pem() {
+    static const std::string value = R"PEM(-----BEGIN PUBLIC KEY-----
+MIIEsjALBglghkgBZQMEBAIDggShAHJWhjj3SSuGPLwFQ1eIo7gpDTYRhigDfZn6
+EAwgoWqUou4BhatrSoqmQERyY7o2zlzQCHRMA5LlydQXksKhU+k8sMgWkbhZRuFl
+yOf2OWZFM0lCZq7SmA28aUk4iTJEpvr8c5oXjPRmcqlbrEYDklwXAGJLCFDEXh7A
+bqsSJQewh06xwNcouZ5Fpm+3ktBXU7NsO5ZWzxXEnjTIgNCAXaNUAWGhiONStiuA
+QeVkBL+iPrqBfNgmZVW2TUZWla2THSEAow7GlicDt5lnBapMD3liYweEFmzyBYyp
+tZVLODQzrLLLXcLalWosAlAcBd9bOT6wzktrwgSwG2GapszxY4LCMLsyMs92hjao
+yDR5aykYGZSqasXVUHdIO8lqukAjazRZdLFhyCijsgErtjErTstmD7Izgmr7ZOPx
+xtMDfONgjCSWWpNyzoz3qcYQMQZLCI4bNd1TGEeJmjZxphPoDdvbwOOlODS8bP/T
+ESdoF+FAnDD1H4AHnAK8SC1sGrXzgVpCTTT3PRi2BhzGDzJcvGbFS9YYycd2d0Uc
+GrIrxHyXOfpIgjKwaH0pYcPaChJhXuppR6VTUxq7iU4JjHzyc0bxfOd8CHa3ygRb
+pe2KrB9Tbk+IpM+HHqsbIx7RTQNlJsH3PzunlfBszMs3gWVAdzkmdQOTz6Q1wE/W
+p9NwEdrUQGJTE7aCfNvBddhTdXvrLv/HRrWhKl07ZozAhku6wZnkj1zbcdS7LzDW
+a76lq8sch1wobJmliK/jbsNsWbowUsUCbrfVfqkZaKejFqc7odclUkN8tWWxLAsr
+s0cZZUx5sW/ShHHmxQxxv/QKA3wDSNphJuAobvoHwbdhT2l2XIGidfD4Mdrhh1LH
+SPvTx86oCGSSsSwBCrBgUPQprkgxloaCk7YRvgyzh/LrhDlEwUTxzN03p3eocjTT
+F2kZEQ9nMurme6uTNXryQYcnTuHoy7icZKpRW8VFy0SkOPfEHIxilNdllHQLC5eD
+oSBMXgO0gb5APZ3FTI/0Cy8FbzCcIz1Tf27UdXwZwLobzVxHrtyqLHH5u3G8ot+J
+lmErEsSrW78LLKSFEIPccxnkrWlQXuB0O8J1o91Hp48GlSiQQhKkwt3LnpysQmox
+Q5GcOo9wsdHiZQJRuLYUh1OqaUfAfEtFLDyoc24Fk43pBRuJMyRkGbXhkvp2wCpM
+ZyQaZzrWg8RUBQK3ZmZFZtUbspNTbWHaBWbxlr2yypmbjXOIyZ5xOT4HJWAhImos
+qf86EOj4tMT8ZOhIWPsUlEQogsQzhjFVUFEZGcTQDNSgCcXUEjaBxt5WWZlSGNfZ
+Cyj5cJiTyHzjCRnqkSO4rnciECdkpl70NRUmq3tADnLLK5YFAIJTJXpTtNMZBn74
+kgE6Ul4HLlJjVIghydXWaYaHhnP1A1lUFhw4nhqAEvb3j6JVhwjGuC9smJ2ryuL4
+Ebh0CA/5lVlkQnPBvfj7GBrzgGBnmcMqshfgxzGSh7gkCJbWMTwjDenLLZO7FMqL
+JuFsFgtQMhT7vOEbRnunzmgyCgz1S89l+SKeqVaVfVOqXvf2+weESOeSuak/lxzw
+BUv+I7LS
+-----END PUBLIC KEY-----
+)PEM";
+    return value;
+}
+
+inline const std::string& public_bundle() {
+    static const std::string value = PQIdentity::build_public_bundle(
+        signature_public_pem(),
+        kem_public_pem());
+    return value;
+}
+
+inline const std::string& service_id_hex() {
+    static const std::string value = PQIdentity::bundle_hash(public_bundle());
+    return value;
+}
+
+} // namespace protocol::hidden_service_fixture

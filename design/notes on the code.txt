@@ -1,0 +1,2 @@
+udp_sock: check if the local port and nat upnp of libtorrent has the same endinness
+DHTmanager: check if the order of local nat upnp/ump nating are before the hole punching
